@@ -28,7 +28,9 @@ PBD_project/
 ```
 
 Dataset: https://universe.roboflow.com/plastic-bottles-defect/plastic-bottle-defect-detection/dataset/1
-(download in "YOLOv8" format and unzip into `data/roboflow_original/`).
+(Roboflow *Plastic Bottle Defect Detection* v1, CC BY 4.0). Both the original export
+(`data/roboflow_original/`) and our 60/20/20 split (`data/dataset_602020/`) are included in
+this repository, so no download is needed.
 
 ## Setup (Windows, NVIDIA GPU)
 
@@ -48,8 +50,7 @@ pip install -r requirements.txt
 - `resnet18_best.pt` - ResNet18 classifier, 30 epochs (best validation epoch 28)
 
 `evaluate.py` and `evaluate_yolo.py` use them automatically when no training run is found,
-so after downloading the dataset and running step 1b you can skip steps 2-3 and go straight
-to step 4. (If you train your own models, those are used instead; `--yolo` and `--cnn`
+so after cloning you can skip steps 1-3 and go straight to step 4. (If you train your own models, those are used instead; `--yolo` and `--cnn`
 choose a model explicitly.)
 
 ## Run order

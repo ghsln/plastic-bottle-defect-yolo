@@ -1,0 +1,41 @@
+{
+  "polygons_converted": 3,
+  "duplicates_removed": 4,
+  "seed": 42,
+  "splits": {
+    "train": {
+      "images": 599,
+      "source_photos": 202,
+      "boxes_per_class": {
+        "Intact": 275,
+        "Defect": 324
+      }
+    },
+    "valid": {
+      "images": 67,
+      "source_photos": 67,
+      "boxes_per_class": {
+        "Intact": 29,
+        "Defect": 38
+      }
+    },
+    "test": {
+      "images": 67,
+      "source_photos": 67,
+      "boxes_per_class": {
+        "Defect": 40,
+        "Intact": 27
+      }
+    }
+  },
+  "source_photo_split_percent": {
+    "train": 60.1,
+    "test": 19.9,
+    "valid": 19.9
+  },
+  "source_photos_shared_between_splits": {
+    "train&valid": 0,
+    "train&test": 0,
+    "valid&test": 0
+  }
+}

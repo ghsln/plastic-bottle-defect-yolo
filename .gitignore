@@ -3,9 +3,6 @@
 __pycache__/
 *.pyc
 
-# Dataset: download from Roboflow, then run resplit.py (same split, seed 42)
-/data/
-
 # Training outputs and downloaded weights
 /runs/
 /runs_cnn/
