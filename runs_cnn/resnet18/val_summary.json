@@ -1,0 +1,45 @@
+{
+  "model": "resnet18",
+  "pretrained": "ImageNet",
+  "run": "resnet18",
+  "split": "val",
+  "input": "whole image resized to 224x224",
+  "best_epoch": 28,
+  "epochs_run": 30,
+  "val_loss": 0.0005,
+  "accuracy": 1.0,
+  "macro_precision": 1.0,
+  "macro_recall": 1.0,
+  "macro_f1": 1.0,
+  "per_class": {
+    "Defect": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 38
+    },
+    "Intact": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 29
+    }
+  },
+  "confusion_matrix": {
+    "rows_true_cols_pred": [
+      "Defect",
+      "Intact"
+    ],
+    "matrix": [
+      [
+        38,
+        0
+      ],
+      [
+        0,
+        29
+      ]
+    ]
+  },
+  "inference_ms_per_image": 3.32
+}

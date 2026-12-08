@@ -16,8 +16,8 @@ PBD_project/
 │   └── dataset_602020/        created by step1b (60/20/20 split by source photo)
 ├── models/                    trained models used in the report (shared in the repository)
 ├── reports/                   dataset checks (step 1) and test results (step 4)
-├── runs_yolo/                 YOLO training runs and weights (step 2, not in the repository)
-├── runs_cnn/                  CNN classifier runs and weights (step 3, not in the repository)
+├── runs/detect/runs_yolo/     YOLO training run (step 2): settings, curves, logs (weights in models/)
+├── runs_cnn/                  CNN training run (step 3): curves, logs (weights in models/)
 ├── dataset_check.py
 ├── resplit.py
 ├── train_yolo.py

@@ -3,10 +3,7 @@
 __pycache__/
 *.pyc
 
-# Training outputs and downloaded weights
-/runs/
-/runs_cnn/
-/runs_yolo/
+# Weights (training runs are shared without them; trained models are in models/)
 *.pt
 
 # Ultralytics label caches

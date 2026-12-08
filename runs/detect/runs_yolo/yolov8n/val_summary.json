@@ -1,0 +1,29 @@
+{
+  "model": "yolov8n.pt",
+  "run": "yolov8n",
+  "split": "val",
+  "precision": 0.9801,
+  "recall": 0.9707,
+  "mAP50": 0.9976,
+  "mAP50-95": 0.9361,
+  "per_class": {
+    "Defect": {
+      "precision": 1.0,
+      "recall": 0.9758,
+      "mAP50": 1.0,
+      "mAP50-95": 0.9228
+    },
+    "Intact": {
+      "precision": 0.9602,
+      "recall": 0.9655,
+      "mAP50": 0.9952,
+      "mAP50-95": 0.9494
+    }
+  },
+  "speed_ms_per_image": {
+    "preprocess": 1.29,
+    "inference": 8.74,
+    "loss": 0.0,
+    "postprocess": 0.8
+  }
+}
