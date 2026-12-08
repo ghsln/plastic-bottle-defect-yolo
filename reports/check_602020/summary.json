@@ -1,0 +1,78 @@
+{
+  "classes": {
+    "0": "Defect",
+    "1": "Intact"
+  },
+  "splits": {
+    "train": {
+      "images": 599,
+      "distinct_source_photos": 202,
+      "boxes_per_class": {
+        "Intact": 275,
+        "Defect": 324
+      },
+      "images_containing_class": {
+        "Intact": 275,
+        "Defect": 324
+      },
+      "images_without_boxes": 0,
+      "images_missing_label_file": 0,
+      "orphan_label_files": 0,
+      "image_sizes": {
+        "640x640": 599
+      },
+      "problems": 0
+    },
+    "valid": {
+      "images": 67,
+      "distinct_source_photos": 67,
+      "boxes_per_class": {
+        "Intact": 29,
+        "Defect": 38
+      },
+      "images_containing_class": {
+        "Intact": 29,
+        "Defect": 38
+      },
+      "images_without_boxes": 0,
+      "images_missing_label_file": 0,
+      "orphan_label_files": 0,
+      "image_sizes": {
+        "640x640": 67
+      },
+      "problems": 0
+    },
+    "test": {
+      "images": 67,
+      "distinct_source_photos": 67,
+      "boxes_per_class": {
+        "Intact": 27,
+        "Defect": 40
+      },
+      "images_containing_class": {
+        "Intact": 27,
+        "Defect": 40
+      },
+      "images_without_boxes": 0,
+      "images_missing_label_file": 0,
+      "orphan_label_files": 0,
+      "image_sizes": {
+        "640x640": 67
+      },
+      "problems": 0
+    }
+  },
+  "source_photos_shared_between_splits": {
+    "train&valid": 0,
+    "train&test": 0,
+    "valid&test": 0
+  },
+  "exact_duplicate_groups": 0,
+  "split_ratio_percent": {
+    "train": 81.7,
+    "valid": 9.1,
+    "test": 9.1
+  },
+  "total_images": 733,
+  "total_problems": 0
+}

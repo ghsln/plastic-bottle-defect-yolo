@@ -1,0 +1,78 @@
+{
+  "split": "valid",
+  "images": 67,
+  "weights": "runs\\detect\\runs_yolo\\yolov8n\\weights\\best.pt",
+  "conf": 0.25,
+  "detection_metrics": {
+    "all": {
+      "precision": 0.9801,
+      "recall": 0.9707,
+      "mAP50": 0.9976,
+      "mAP50-95": 0.9361
+    },
+    "Defect": {
+      "precision": 1.0,
+      "recall": 0.9758,
+      "mAP50": 1.0,
+      "mAP50-95": 0.9228
+    },
+    "Intact": {
+      "precision": 0.9602,
+      "recall": 0.9655,
+      "mAP50": 0.9952,
+      "mAP50-95": 0.9494
+    }
+  },
+  "image_level_at_conf": {
+    "conf": 0.25,
+    "accuracy": 0.9701,
+    "missed": 1,
+    "extra_boxes": 2,
+    "Defect_precision": 1.0,
+    "Defect_recall": 0.9737,
+    "Intact_precision": 0.9655,
+    "Intact_recall": 0.9655
+  },
+  "outcomes": {
+    "Defect": {
+      "correct": 37,
+      "wrong class": 1,
+      "poor box": 0,
+      "missed": 0
+    },
+    "Intact": {
+      "correct": 28,
+      "wrong class": 0,
+      "poor box": 0,
+      "missed": 1
+    },
+    "All": {
+      "correct": 65,
+      "wrong class": 1,
+      "poor box": 0,
+      "missed": 1
+    }
+  },
+  "iou_top_box": {
+    "mean": 0.9342,
+    "median": 0.9489,
+    "share_ge_0.5": 1.0,
+    "share_ge_0.75": 0.9848
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.65,
+    "inference": 7.49,
+    "postprocess": 0.86,
+    "total": 9.0,
+    "fps": 111.1
+  },
+  "model": {
+    "parameters_M": 3.14,
+    "file_MB": 6.2
+  },
+  "training": {
+    "epochs_run": 100,
+    "best_epoch": 100,
+    "training_time_min": 19.4
+  }
+}

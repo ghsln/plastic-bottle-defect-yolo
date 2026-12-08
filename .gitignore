@@ -1,0 +1,25 @@
+# Python virtual environment (each person makes their own)
+.venv/
+__pycache__/
+*.pyc
+
+# Dataset: download from Roboflow, then run resplit.py (same split, seed 42)
+/data/
+
+# Training outputs and downloaded weights
+/runs/
+/runs_cnn/
+/runs_yolo/
+*.pt
+
+# Ultralytics label caches
+*.cache
+
+# Editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Exception: the trained models used in the report
+!models/*.pt

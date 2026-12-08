@@ -1,0 +1,167 @@
+{
+  "split": "test",
+  "images": 67,
+  "yolo_conf_threshold": 0.25,
+  "how_yolo_is_scored": "class of the highest-confidence box; no box = wrong",
+  "models": {
+    "YOLOv8 (yolov8n)": {
+      "accuracy": 0.9701,
+      "macro_precision": 0.9655,
+      "macro_recall": 0.975,
+      "macro_f1": 0.9693,
+      "Defect_recall": 0.95,
+      "Intact_recall": 1.0,
+      "ci95": {
+        "accuracy": [
+          0.9254,
+          1.0
+        ],
+        "macro_precision": [
+          0.9189,
+          1.0
+        ],
+        "macro_recall": [
+          0.9375,
+          1.0
+        ],
+        "macro_f1": [
+          0.9243,
+          1.0
+        ],
+        "Defect_recall": [
+          0.875,
+          1.0
+        ],
+        "Intact_recall": [
+          1.0,
+          1.0
+        ]
+      },
+      "per_class": {
+        "Defect": {
+          "precision": 1.0,
+          "recall": 0.95,
+          "f1": 0.9744,
+          "support": 40
+        },
+        "Intact": {
+          "precision": 0.931,
+          "recall": 1.0,
+          "f1": 0.9643,
+          "support": 27
+        }
+      },
+      "no_detection": 0,
+      "confusion_matrix": {
+        "rows_true": [
+          "Defect",
+          "Intact"
+        ],
+        "cols_pred": [
+          "Defect",
+          "Intact",
+          "No detection"
+        ],
+        "matrix": [
+          [
+            38,
+            2,
+            0
+          ],
+          [
+            0,
+            27,
+            0
+          ]
+        ]
+      },
+      "inference_ms_per_image": 8.17,
+      "parameters_M": 3.14,
+      "file_MB": 6.2,
+      "detection": {
+        "mAP50": 0.9743,
+        "mAP50-95": 0.8462,
+        "box_precision": 0.9592,
+        "box_recall": 0.9577
+      }
+    },
+    "CNN (resnet18)": {
+      "accuracy": 0.9851,
+      "macro_precision": 0.9821,
+      "macro_recall": 0.9875,
+      "macro_f1": 0.9846,
+      "Defect_recall": 0.975,
+      "Intact_recall": 1.0,
+      "ci95": {
+        "accuracy": [
+          0.9552,
+          1.0
+        ],
+        "macro_precision": [
+          0.94,
+          1.0
+        ],
+        "macro_recall": [
+          0.9583,
+          1.0
+        ],
+        "macro_f1": [
+          0.9498,
+          1.0
+        ],
+        "Defect_recall": [
+          0.9167,
+          1.0
+        ],
+        "Intact_recall": [
+          1.0,
+          1.0
+        ]
+      },
+      "per_class": {
+        "Defect": {
+          "precision": 1.0,
+          "recall": 0.975,
+          "f1": 0.9873,
+          "support": 40
+        },
+        "Intact": {
+          "precision": 0.9643,
+          "recall": 1.0,
+          "f1": 0.9818,
+          "support": 27
+        }
+      },
+      "no_detection": 0,
+      "confusion_matrix": {
+        "rows_true": [
+          "Defect",
+          "Intact"
+        ],
+        "cols_pred": [
+          "Defect",
+          "Intact"
+        ],
+        "matrix": [
+          [
+            39,
+            1
+          ],
+          [
+            0,
+            27
+          ]
+        ]
+      },
+      "inference_ms_per_image": 3.17,
+      "parameters_M": 11.18,
+      "file_MB": 42.7
+    }
+  },
+  "mcnemar": {
+    "only_yolo_correct": 0,
+    "only_cnn_correct": 1,
+    "p_value": 1.0,
+    "significant_at_0.05": false
+  }
+}

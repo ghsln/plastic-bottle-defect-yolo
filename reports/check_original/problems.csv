@@ -1,0 +1,8 @@
+split,file,issue
+train,WIN_20221115_23_41_28_Pro_jpg.rf.17fbf5393e265658c375c6d9f88f3770.jpg,"line 1: expected 5 values, got 41"
+train,WIN_20221115_23_41_28_Pro_jpg.rf.4bff19aa8b7f76c98f35a9088d484173.jpg,"line 1: expected 5 values, got 41"
+train,WIN_20221115_23_41_28_Pro_jpg.rf.ee52df6d1e471038d6e3e94ad8f0ef22.jpg,"line 1: expected 5 values, got 43"
+dup,train/169Mesa-de-trabajo-1_png.rf.1aa48cdea6abd30c932edc7bc34ead29.jpg | train/169Mesa-de-trabajo-1_png.rf.5abf79f8476785c6026769499c576372.jpg,identical image files
+dup,train/245Mesa-de-trabajo-1_png.rf.73e1b01e4083b79e28f3a7798fb64522.jpg | train/245Mesa-de-trabajo-1_png.rf.b1b561a3d768ec8867d2f2dbb93cb4b6.jpg,identical image files
+dup,train/WIN_20221102_13_01_35_Pro_jpg.rf.d4325c84bbae2b1c0c78438c2107a083.jpg | train/WIN_20221102_13_01_35_Pro_jpg.rf.f75d1e706307dd36018533337343f19c.jpg,identical image files
+dup,train/WIN_20221116_01_10_16_Pro_jpg.rf.c876dbc019113db1426807d1a5b51cc4.jpg | train/WIN_20221116_01_10_16_Pro_jpg.rf.f762690cf91ebb2134943ec7c137174e.jpg,identical image files
