@@ -1,40 +1,5 @@
-"""
-Step 4b - Detailed evaluation of the YOLO model alone (main topic of the project)
-Project: Application of YOLO for Plastic Bottle Detection and Classification
-         as Defective or Intact (Smart Manufacturing IN317, Group 2)
+# Step 4b - Detailed evaluation of the YOLO model alone (main topic of the project)
 
-This looks at YOLO as a DETECTOR, not only as a classifier:
-  1. Standard detection metrics per class: precision, recall, mAP50, mAP50-95
-     (+ Ultralytics PR / F1 / P / R curves and detection confusion matrix)
-  2. Per-image outcome of YOLO's top box vs the labelled box:
-       correct      right class and IoU >= 0.5
-       wrong class  box in the right place, wrong label
-       poor box     right class but IoU < 0.5
-       missed       no box above the confidence threshold
-     plus extra boxes (every image has exactly one bottle, so any 2nd box is extra)
-  3. Box quality: IoU distribution of the top box vs the labelled box
-  4. Confidence threshold sweep: how accuracy, Defect recall / precision and missed
-     bottles change with --conf (pick a threshold on VALIDATION, not on test)
-  5. Speed breakdown (preprocess / inference / postprocess, FPS) and model size
-  6. Training curves copied from the training run, for the report
-
-The models are not changed here, so this can be run on the test set after step 4
-without affecting the fairness of the test result.
-
-Usage (from the project folder):
-    python evaluate_yolo.py --data data/dataset_602020/data.yaml                  # test set
-    python evaluate_yolo.py --data ... --split valid --out reports/yolo_valid       # validation
-
-Outputs (default: reports/yolo_test/):
-    summary.md / summary.json        all numbers
-    outcomes.png                     bar chart of per-image outcomes per class
-    iou_hist.png                     IoU of YOLO's top box vs the labelled box
-    threshold_sweep.png / .csv       metrics vs confidence threshold
-    examples.png / errors.png        images with labelled box (dashed) and YOLO's box
-    per_image.csv                    every image: true, predicted, confidence, IoU, outcome
-    training_results.png             training curves (copied from the training run)
-    ultralytics/                     Ultralytics curves and confusion matrix
-"""
 import argparse
 import csv
 import json
@@ -105,7 +70,7 @@ def image_metrics(rows, names, conf):
     return out
 
 
-# ---------------------------------------------------------------- plots
+# plots
 def plot_outcomes(rows, names, out):
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(7, 4))
@@ -182,7 +147,7 @@ def plot_images(rows, names, out, title, cols=4):
     fig.tight_layout(rect=(0, 0, 1, 0.95)); fig.savefig(out, dpi=120); plt.close(fig)
 
 
-# ---------------------------------------------------------------- main
+# main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -206,7 +171,7 @@ def main():
 
     model = YOLO(str(weights))
 
-    # 1. standard detection metrics (Ultralytics), at its usual low threshold for mAP
+    # standard detection metrics (Ultralytics), at its usual low threshold for mAP
     det = model.val(data=args.data, split="val" if args.split == "valid" else "test",
                     imgsz=args.imgsz, device=device, plots=True, verbose=False,
                     project=str(out), name="ultralytics", exist_ok=True)
@@ -216,7 +181,7 @@ def main():
         detection[names[int(c)]] = {"precision": float(det.box.p[i]), "recall": float(det.box.r[i]),
                                     "mAP50": float(det.box.ap50[i]), "mAP50-95": float(det.box.ap[i])}
 
-    # 2. predictions once at a very low threshold; every threshold is applied afterwards
+    # predictions once at a very low threshold; every threshold is applied afterwards
     model.predict(str(items[0][0]), conf=0.001, imgsz=args.imgsz, device=device, verbose=False)
     rows, speed = [], {"preprocess": [], "inference": [], "postprocess": []}
     for path, true_cls in items:
@@ -235,19 +200,19 @@ def main():
         o, top, extra = outcome_at(row["dets"], row["true"], row["gt"], args.conf)
         row.update(outcome=o, top=top, extra=extra, iou=iou(top["box"], row["gt"]) if top else 0.0)
 
-    # 3-4. image-level results and threshold sweep
+    # image-level results and threshold sweep
     at_conf = image_metrics(rows, names, args.conf)
     sweep = [image_metrics(rows, names, round(c, 2)) for c in np.arange(0.05, 0.96, 0.05)]
     counts = {g: {o: sum(1 for r in rows if r["outcome"] == o and (g == "All" or names[r["true"]] == g))
                   for o in OUTCOMES} for g in names + ["All"]}
     ious = [r["iou"] for r in rows if r["top"] is not None]
 
-    # 5. speed and size
+    # speed and size
     ms = {k: float(np.mean(v)) for k, v in speed.items()}
     total = sum(ms.values())
     n_par = sum(p.numel() for p in model.model.parameters())
 
-    # 6. training curves
+    # training curves
     train_dir = weights.parent.parent if weights.parent.name == "weights" else None
     training = {}
     if train_dir and (train_dir / "results.png").exists():
@@ -260,7 +225,7 @@ def main():
         training = {"epochs_run": len(tr), "best_epoch": int(float(tr[b]["epoch"])),
                     "training_time_min": round(float(tr[-1]["time"]) / 60, 1)}
 
-    # ---- save
+    # save
     r4 = lambda v: round(float(v), 4)
     summary = {
         "split": args.split, "images": len(items), "weights": str(weights), "conf": args.conf,
@@ -305,7 +270,7 @@ def main():
     elif (out / "errors.png").exists():
         (out / "errors.png").unlink()
 
-    # ---- markdown summary
+    # summary
     D = summary["detection_metrics"]
     md = [f"# YOLO evaluation on the {args.split} set ({len(items)} images)", "",
           "## Detection metrics", "",

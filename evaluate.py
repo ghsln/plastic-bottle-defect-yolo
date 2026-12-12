@@ -1,33 +1,5 @@
-"""
-Step 4 - Final, one-time comparison of YOLO and the CNN on the TEST set
-Project: Application of YOLO for Plastic Bottle Detection and Classification
-         as Defective or Intact (Smart Manufacturing IN317, Group 2)
+# Step 4 - Final, one-time comparison of YOLO and the CNN on the TEST set
 
-How the two models are compared on the same test bottles:
-  - CNN: one label per image (Defect / Intact).
-  - YOLO: the class of its highest-confidence box in the image. If YOLO finds no bottle
-    above --conf, the image counts as WRONG ("No detection").
-  Both get the same accuracy, precision, recall and F1 (per class and macro average).
-
-Extras:
-  - 95% bootstrap confidence intervals (2000 resamples of the test images)
-  - McNemar's exact test: do the two models differ significantly on the same images?
-  - YOLO detection metrics on the test set (mAP50, mAP50-95)
-  - speed (ms/image, GPU, batch 1) and model size
-
-Usage (from the project folder):
-    python evaluate.py --data data/dataset_602020/data.yaml
-    python evaluate.py --data ... --split valid --out reports/val_comparison   # dry run, no test set
-
-Outputs (default: reports/test_comparison/):
-    comparison.md / .csv / .json   the results table (+ CIs, McNemar, mAP, speed, size)
-    confusion_matrices.png         both models side by side
-    metrics_bar.png                grouped bar chart with 95% CI error bars
-    examples.png                   random test images with both models' predictions
-    errors.png                     every image at least one model got wrong
-    per_image_predictions.csv      every test image: true class, YOLO and CNN predictions
-    yolo_detection/                Ultralytics test-set plots (PR curves, etc.)
-"""
 import argparse
 import csv
 import json
@@ -45,8 +17,7 @@ from train_cnn import build_model, make_transforms, read_split
 
 NO_DET = "No detection"
 
-
-# ---------------------------------------------------------------- metrics
+# metrics
 def metrics(y_true, y_pred, names):
     """y_pred may contain -1 (= no detection), which is always wrong."""
     n = len(names)
@@ -108,7 +79,7 @@ def n_params(module):
     return int(sum(p.numel() for p in module.parameters()))
 
 
-# ---------------------------------------------------------------- predictions
+# predictions
 def run_yolo(weights, items, conf, imgsz, device):
     model = YOLO(str(weights))
     preds, confs, boxes, inf_ms = [], [], [], []
@@ -147,7 +118,7 @@ def run_cnn(weights, items, device):
     return model, ckpt, preds, confs, float(np.mean(inf_ms))
 
 
-# ---------------------------------------------------------------- plots
+# plots
 def plot_confusion(cm_yolo, cm_cnn, names, out):
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
@@ -207,12 +178,12 @@ def plot_images(rows, names, out, title, cols=4):
     fig.suptitle(title); fig.tight_layout(rect=(0, 0, 1, 0.94)); fig.savefig(out, dpi=120); plt.close(fig)
 
 
-# ---------------------------------------------------------------- main
+# main
 def find_yolo_weights(arg):
     if arg:
         return Path(arg)
     for p in ["runs_yolo/yolov8n/weights/best.pt", "runs/detect/runs_yolo/yolov8n/weights/best.pt",
-              "models/yolov8n_best.pt"]:                 # models/ = shared copy (e.g. from GitHub)
+              "models/yolov8n_best.pt"]:                 
         if Path(p).exists():
             return Path(p)
     raise SystemExit("YOLO best.pt not found; pass --yolo <path>")
@@ -256,12 +227,12 @@ def main():
     y_true = [y for _, y in items]
     print(f"Split: {args.split} ({len(items)} images) | YOLO: {yolo_w} | CNN: {args.cnn} | {device}")
 
-    # --- predictions
+    # predictions
     yolo, y_yolo, c_yolo, boxes, ms_yolo = run_yolo(yolo_w, items, args.conf, args.imgsz, device)
     cnn, ckpt, y_cnn, c_cnn, ms_cnn = run_cnn(args.cnn, items, device)
     labels = [f"YOLOv8 ({model_name(yolo_w)})", f"CNN ({ckpt['arch']})"]
 
-    # --- metrics
+    # metrics
     m_yolo, m_cnn = metrics(y_true, y_yolo, names), metrics(y_true, y_cnn, names)
     h_yolo, h_cnn = headline(m_yolo, names), headline(m_cnn, names)
     ci_yolo = bootstrap_ci(y_true, y_yolo, names, seed=args.seed)
@@ -270,7 +241,7 @@ def main():
     ok_cnn = [p == t for p, t in zip(y_cnn, y_true)]
     mcn = mcnemar_exact(ok_yolo, ok_cnn)
 
-    # --- YOLO detection metrics on the same split
+    # YOLO detection metrics on the same split
     det = yolo.val(data=args.data, split="val" if args.split == "valid" else "test",
                    imgsz=args.imgsz, device=device, plots=True, verbose=False,
                    project=str(out), name="yolo_detection", exist_ok=True)
@@ -285,7 +256,7 @@ def main():
     }
     speed = {labels[0]: round(ms_yolo, 2), labels[1]: round(ms_cnn, 2)}
 
-    # --- save tables
+    # save tables
     r4 = lambda v: round(v, 4)
     result = {"split": args.split, "images": len(items), "yolo_conf_threshold": args.conf,
               "how_yolo_is_scored": "class of the highest-confidence box; no box = wrong",
@@ -335,7 +306,7 @@ def main():
            f"mAP50-95 = {det_metrics['mAP50-95']:.3f}"]
     (out / "comparison.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
-    # --- per-image table and figures
+    # per-image table and figures
     rows = []
     for i, (path, t) in enumerate(items):
         rows.append({"path": path, "true": t, "yolo_pred": y_yolo[i], "yolo_conf": c_yolo[i],
@@ -363,7 +334,7 @@ def main():
     elif (out / "errors.png").exists():
         (out / "errors.png").unlink()
 
-    # --- console summary
+    # console summary
     print("\n" + "\n".join(md[2:4 + 2]))
     print(f"\nMcNemar p = {mcn['p_value']:.3f} | YOLO mAP50 = {det_metrics['mAP50']:.3f} "
           f"mAP50-95 = {det_metrics['mAP50-95']:.3f} | images wrong by either model: {len(errors)}")

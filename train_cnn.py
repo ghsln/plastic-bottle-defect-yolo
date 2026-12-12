@@ -1,28 +1,5 @@
-"""
-Step 3 - Fine-tune an ImageNet-pretrained CNN classifier (baseline for YOLO)
-Project: Application of YOLO for Plastic Bottle Detection and Classification
-         as Defective or Intact (Smart Manufacturing IN317, Group 2)
+# Step 3 - Fine-tune an ImageNet-pretrained CNN classifier (baseline for YOLO)
 
-What it does:
-  - Classifies each WHOLE image as Defect or Intact (no cropping), so the CNN gets the
-    same input as YOLO and has to cope with the background itself.
-  - Uses the same 60/20/20 dataset as YOLO (data/dataset_602020), read-only.
-    Each image's class is taken from its YOLO label file (every image has one bottle).
-  - Same modest, label-preserving augmentation as YOLO: left-right flips and
-    lighting/colour changes. No rotation, no up-down flips.
-  - Trains on TRAIN, picks the best epoch on VALIDATION (highest macro F1).
-  - The TEST set is NOT used here. It is evaluated once, at the end (step 4).
-
-Usage (from the project folder, NVIDIA GPU recommended):
-    python train_cnn.py --data data/dataset_602020/data.yaml
-    python train_cnn.py --data ... --arch mobilenet_v3_small --name mobilenet   # other CNN
-
-Outputs go to --project (default: runs_cnn):
-    <project>/<name>/best.pt            best model on the validation set (use this later)
-    <project>/<name>/results.csv/png    training curves (loss, accuracy, F1 per epoch)
-    <project>/<name>/val_summary.json   validation accuracy, precision, recall, F1 per class
-    <project>/<name>/confusion_matrix_val.png
-"""
 import argparse
 import csv
 import json
@@ -43,7 +20,7 @@ IMAGENET_STD = [0.229, 0.224, 0.225]
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
 
 
-# ---------------------------------------------------------------- data
+# data
 def read_split(data_yaml, split):
     """Return (list of (image_path, class_id), class_names) for one split."""
     cfg = yaml.safe_load(Path(data_yaml).read_text())
@@ -97,7 +74,7 @@ def make_transforms(imgsz):
     return train_tf, eval_tf
 
 
-# ---------------------------------------------------------------- model
+# model
 def build_model(arch, num_classes, pretrained=True):
     if arch == "resnet18":
         m = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
@@ -114,7 +91,7 @@ def build_model(arch, num_classes, pretrained=True):
     return m
 
 
-# ---------------------------------------------------------------- metrics
+# metrics
 def classification_metrics(y_true, y_pred, names):
     """Accuracy, per-class precision/recall/F1, macro averages and confusion matrix."""
     n = len(names)
@@ -155,7 +132,7 @@ def predict(model, loader, device):
     return ys, ps, loss_sum / len(ys)
 
 
-# ---------------------------------------------------------------- plots
+# plots
 def save_plots(rows, cm, names, out_dir):
     import matplotlib
     matplotlib.use("Agg")
@@ -187,7 +164,7 @@ def save_plots(rows, cm, names, out_dir):
     fig.tight_layout(); fig.savefig(out_dir / "confusion_matrix_val.png", dpi=150); plt.close(fig)
 
 
-# ---------------------------------------------------------------- main
+# main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -270,7 +247,7 @@ def main():
             print(f"Early stop: no val macro F1 improvement for {args.patience} epochs.")
             break
 
-    # Re-check the best checkpoint on the VALIDATION set and save the numbers
+    # re-check the best checkpoint on the VALIDATION set and save the numbers
     ckpt = torch.load(out_dir / "best.pt", map_location=device)
     model.load_state_dict(ckpt["state_dict"])
     ys, ps, val_loss = predict(model, val_dl, device)

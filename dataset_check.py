@@ -1,25 +1,5 @@
-"""
-Step 1 - Dataset preparation and annotation verification
-Project: Application of YOLO for Plastic Bottle Detection and Classification
-         as Defective or Intact (Smart Manufacturing IN317, Group 2)
+# Step 1 - Dataset preparation and annotation verification
 
-Follows the proposal, Section 5.1 / 5.2 (first two stages):
-  1. Verify the image files, class names and annotations.
-  2. Check the file structure and that annotations are consistent with images.
-  3. Verify the existing Roboflow train/valid/test split (record counts per subset,
-     check that augmented copies of the same source photo are not shared across splits).
-  4. Look for duplicate images and annotation errors.
-  5. Save sample images with ground-truth boxes for visual review.
-
-Usage (from the project folder):
-    python dataset_check.py --data data/roboflow_original/data.yaml --out reports/check_original
-    python dataset_check.py --data data/dataset_602020/data.yaml --out reports/check_602020
-
-Outputs (in --out):
-    summary.json           counts per split/class, problems found
-    problems.csv           every file-level issue (missing label, bad box, ...)
-    samples_<split>/*.jpg  images with ground-truth boxes drawn
-"""
 import argparse
 import csv
 import hashlib

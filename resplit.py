@@ -1,27 +1,5 @@
-"""
-Step 1b - Re-split the dataset to 60/20/20 by source photo and fix annotation issues
-Project: Application of YOLO for Plastic Bottle Detection and Classification
-         as Defective or Intact (Smart Manufacturing IN317, Group 2)
+# Step 1b - Re-split the dataset to 60/20/20 by source photo and fix annotation issues
 
-Why (proposal Section 5.1): the Roboflow split is 70/20/10 by source photo, so the test
-set has only 34 bottles. The proposal plans a 60/20/20 split and says the existing split
-is kept only if suitable, so we re-split, without ever separating copies of one photo.
-
-What it does (the original dataset folder is NOT modified; a new folder is written):
-  1. Fixes labels written as polygons (class + x1 y1 x2 y2 ...) by converting each
-     polygon to the bounding box that encloses it.
-  2. Removes exact duplicate image files inside train (keeps one of each).
-  3. Keeps the validation set unchanged (already ~20% of source photos, all originals).
-  4. Moves whole source-photo groups from train to test until test is ~20% of all
-     source photos. Groups are chosen at random with a fixed seed, stratified by class.
-     Each moved group contributes ONE copy to test (the other copies are dropped), so
-     every test bottle is a different photo, like the original test set.
-  5. Writes a new data.yaml with folder-relative paths (ready for YOLO training) and a
-     manifest CSV recording where every image went, for the report.
-
-Usage (from the project folder):
-    python resplit.py --data data/roboflow_original/data.yaml --out data/dataset_602020
-"""
 import argparse
 import csv
 import hashlib
