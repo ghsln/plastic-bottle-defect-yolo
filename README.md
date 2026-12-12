@@ -13,7 +13,7 @@ Detection* dataset (v1, CC BY 4.0) to detect bottles and classify each one as **
 PBD_project/
 ├── data/
 │   ├── roboflow_original/     Roboflow export (YOLOv8 format): data.yaml, train/, valid/, test/
-│   └── dataset_602020/        created by step1b (60/20/20 split by source photo)
+│   └── dataset_602020/        created by step 1b (60/20/20 split by source photo)
 ├── models/                    trained models used in the report (shared in the repository)
 ├── reports/                   dataset checks (step 1) and test results (step 4)
 ├── runs/detect/runs_yolo/     YOLO training run (step 2): settings, curves, logs (weights in models/)
@@ -50,31 +50,94 @@ pip install -r requirements.txt
 - `resnet18_best.pt` - ResNet18 classifier, 30 epochs (best validation epoch 28)
 
 `evaluate.py` and `evaluate_yolo.py` use them automatically when no training run is found,
-so after cloning you can skip steps 1-3 and go straight to step 4. (If you train your own models, those are used instead; `--yolo` and `--cnn`
-choose a model explicitly.)
+so after cloning you can skip steps 1-3 and go straight to step 4. If you train your own
+models, those are used instead; `--yolo` and `--cnn` choose a model explicitly.
 
 ## Run order
 
-```
-# Step 1: check the original dataset
+Run every command from the project folder with the venv active. The trained models and the
+split dataset are already in the repository, so after cloning you can go straight to Step 4.
+
+### Step 1. Check the original dataset
+
+```powershell
 python dataset_check.py --data data/roboflow_original/data.yaml --out reports/check_original
+```
 
-# Step 1b: re-split to 60/20/20 by source photo (fixed seed), fix polygon labels, drop duplicates
+Checks the image files, class names and labels, looks for duplicate images, and tests
+whether copies of the same photo appear in more than one split. Result: `reports/check_original/`.
+It found 3 polygon labels, 4 exact duplicate images, and a split of about 70/20/10 by source
+photo, which left only 34 test bottles.
+
+### Step 1b. Re-split the dataset to 60/20/20
+
+```powershell
 python resplit.py --data data/roboflow_original/data.yaml --out data/dataset_602020
+```
+
+Splits the 336 source photos 60/20/20 (seed 42), keeping every copy of a photo in the same
+split, converts the polygon labels to boxes and drops the duplicates. Result:
+`data/dataset_602020/` with 202 / 67 / 67 photos (599 / 67 / 67 images).
+
+Then check the new split the same way as Step 1:
+
+```powershell
 python dataset_check.py --data data/dataset_602020/data.yaml --out reports/check_602020
+```
 
-# Step 2: fine-tune pretrained YOLOv8n (train + validation only; test set untouched)
+Result: `reports/check_602020/`, with no problems and no photo shared between splits.
+
+### Step 2. Train YOLOv8n
+
+```powershell
 python train_yolo.py --data data/dataset_602020/data.yaml --batch 8
+```
 
-# Step 3: fine-tune ImageNet-pretrained ResNet18 on whole images (same split; test set untouched)
+Fine-tunes COCO-pretrained YOLOv8n for 100 epochs at 640 px, using only the training and
+validation sets. It took about 19 minutes on an RTX 2050 (4 GB). The shipped run is in
+`runs/detect/runs_yolo/yolov8n/` (a new run is saved to `runs_yolo/yolov8n/`), and its best
+model is `models/yolov8n_best.pt`: validation mAP50 0.998, mAP50-95 0.936.
+
+### Step 3. Train the ResNet18 baseline
+
+```powershell
 python train_cnn.py --data data/dataset_602020/data.yaml
+```
 
-# Step 4: one-time comparison of YOLO and the CNN on the test set -> reports/test_comparison/
+Fine-tunes ImageNet-pretrained ResNet18 on whole images (224 px) for 30 epochs, on the same
+split. It took about 7 minutes. Result: `runs_cnn/resnet18/`; the best model (epoch 28,
+validation accuracy 100%) is `models/resnet18_best.pt`.
+
+### Step 4. Compare YOLO and the CNN on the test set
+
+```powershell
 python evaluate.py --data data/dataset_602020/data.yaml
+```
 
-# Step 4b: detailed YOLO-only evaluation (detection metrics, box quality, threshold, speed)
-python evaluate_yolo.py --data data/dataset_602020/data.yaml                  # -> reports/yolo_test/
-python evaluate_yolo.py --data data/dataset_602020/data.yaml --split valid    # -> reports/yolo_valid/
+Runs both models once on the 67 test bottles. Result: `reports/test_comparison/`, with the
+comparison table, confusion matrices, a bar chart and the wrongly classified images.
+
+| Model | Accuracy | F1 | Defect recall | ms/image |
+|---|---|---|---|---|
+| YOLOv8n | 0.970 | 0.969 | 0.950 (38/40) | 8.2 |
+| ResNet18 | 0.985 | 0.985 | 0.975 (39/40) | 3.2 |
+
+The difference is not significant (McNemar p = 1.00).
+
+### Step 4b. Evaluate YOLO in detail
+
+```powershell
+python evaluate_yolo.py --data data/dataset_602020/data.yaml
+```
+
+Detection metrics per class, box accuracy (IoU), a confidence-threshold sweep, errors and
+speed. Result: `reports/yolo_test/`: test mAP50 0.974, mAP50-95 0.846, mean IoU 0.915,
+9.0 ms per image (about 111 FPS).
+
+The same analysis on the validation set goes to `reports/yolo_valid/`:
+
+```powershell
+python evaluate_yolo.py --data data/dataset_602020/data.yaml --split valid
 ```
 
 ## Dataset notes
