@@ -34,13 +34,42 @@ this repository, so no download is needed.
 
 ## Setup (Windows, NVIDIA GPU)
 
-```
+Tested with Python 3.12.6, PyTorch 2.15.0 (CUDA 13.2), torchvision 0.29.2 and Ultralytics
+8.4.230 on an RTX 2050 (4 GB). Run the commands from the project folder.
+
+### 1. Create and activate a virtual environment
+
+```powershell
 python -m venv .venv
+```
+```powershell
 .venv\Scripts\activate
-# 1) PyTorch with CUDA: use the command from https://pytorch.org/get-started/locally/
-# 2) the rest:
+```
+
+The prompt then starts with `(.venv)`. Activate it again each time you open a new terminal.
+
+### 2. Install PyTorch with CUDA
+
+Pick your system on https://pytorch.org/get-started/locally/ (Stable, Windows, Pip, Python,
+your CUDA version) and run the `pip install torch torchvision ...` command it shows. Install
+PyTorch first: the plain `pip install torch` gives a CPU-only version.
+
+### 3. Install the other libraries
+
+```powershell
 pip install -r requirements.txt
 ```
+
+This installs Ultralytics, PyYAML and Pillow.
+
+### 4. Check that the GPU is found
+
+```powershell
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+It should print `True` and your GPU's name. If it prints `False`, repeat step 2. Without a
+GPU the scripts still run on the CPU, but training is much slower.
 
 ## Trained models
 
